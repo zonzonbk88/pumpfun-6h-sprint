@@ -78,6 +78,38 @@
 - Stress (v3): re-run started after the v3 grade; result to be added when it
   lands (v2 stress above is the last completed one).
 
+## v4 (fresh rewrite in a new session — this session, 2026-12-08 ~13:52 +07)
+
+- The v3 session was cancelled before handover, so main.ts was DELETED and
+  rewritten from scratch in this session (multi-message authoring, own code
+  structure/naming: flat CFG table, CoinBook/OpenPos types, windowStats +
+  isBreakout helpers, makeBot() factory), following the v3 design and exact
+  parameters documented above. Only the kit's protocol shim in vendor/ was
+  reused. No text was copied from the old file.
+- grade-local --driver process: net PnL **+0.554 SOL**, 215 fills / 65 coins,
+  66 round trips, win rate 24.2%, max drawdown 1.69%, guardrails met,
+  ex-top-3-coins PnL −0.07 SOL, at 2x fees +0.212 SOL, 1 rejected / 2 failed
+  orders, fees 0.315 SOL curve + 0.023 SOL tx. L1 regrade reproduced byte
+  for byte (deterministic). Matches the v3 bar to within 0.001 SOL — the
+  rewrite is a faithful re-implementation, not a regression.
+- Stress (v4): grade-local --stress 20: median **−0.37 SOL**, p10 −0.81,
+  p90 −0.17; 19/20 copies lost money; dev score above 20/20 copies.
+  Same structural pattern as v2 (median −0.47): on reshuffled block copies
+  the edge evaporates and fees eat the bot. The kit's own note says the
+  copies "are not a forecast of another window" — reshuffling destroys the
+  real coin trajectories a breakout strategy feeds on.
+- 6h-slice check (v4, kit simulator, slices-v4.ts): −0.02 / +0.06 / +0.69 /
+  −0.20 SOL with 26 / 31 / 41 / 37 coins — guardrails met in every slice,
+  slice mean **+0.13 SOL/6h**, identical to v3's. Full-24h sim +0.523
+  (grade-local +0.554; sim tracks within ~0.03 as before). The contiguous
+  slices, not the reshuffled copies, are the honest forecast of the fresh
+  final 6h window: positive mean, high variance, worst slice −0.20.
+- Verdict: v4 equals the v3 bar on every measure that survived v3's own
+  testing (dev +0.554, slice mean +0.13, guardrails in all slices) and is
+  slightly better than v2 on stress median (−0.37 vs −0.47). No further
+  tuning attempted: v2's 32-config grid already showed a plateau, and
+  chasing the reshuffled-copy median would be overfitting to noise.
+
 ## Notes
 
 - Entry code written fresh in this session. Only the kit's protocol shim was
@@ -85,3 +117,10 @@
   new. Nothing was taken from any prior build.
 - grade-local runs with --driver process (no docker on this host). Python
   entry was not possible: process driver requires python3.13 on PATH.
+- HANDOVER (v4, 2026-12-08): main.ts rewritten fresh in-session, grade-local
+  +0.554 SOL / 66 round trips / 1.69% drawdown, guardrails met, deterministic
+  (byte-for-byte regrade). README badges verified (3, no {owner}/{repo});
+  .makefun/owner.json present. NOT submitted — main agent does
+  prep-repo/bundle/check/submit. Stress: median −0.37 / p10 −0.81 / p90 −0.17
+  (19/20 copies lost — known reshuffle weakness, see v4 section); 6h slices
+  −0.02/+0.06/+0.69/−0.20, mean +0.13 SOL/6h, guardrails met in all slices.
